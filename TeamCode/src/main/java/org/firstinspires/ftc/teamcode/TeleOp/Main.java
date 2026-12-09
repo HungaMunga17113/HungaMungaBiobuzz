@@ -5,6 +5,7 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -20,7 +21,7 @@ import java.util.List;
 
 @TeleOp(name = "MAIN TELE (LM1)", group = "Main")
 public class Main extends OpMode {
-    private DcMotorEx leftBack, rightBack, leftFront, rightFront, intake, shooter;
+    private DcMotorEx leftBack, rightBack, leftFront, rightFront, intake1, intake2, shooter;
     private Servo transfer;
     private final PIDControllerEx lockPid = new PIDControllerEx(TeleOpConfig.LOCK_P, 0, TeleOpConfig.LOCK_D);
 
@@ -66,14 +67,13 @@ public class Main extends OpMode {
 
         transfer = hardwareMap.get(Servo.class, "transfer");
 
-        intake = hardwareMap.get(DcMotorEx.class,
-                "intake");
+        intake1 = hardwareMap.get(DcMotorEx.class, "intake1");
+        intake2 = hardwareMap.get(DcMotorEx.class, "intake2");
 
-        shooter = hardwareMap.get(DcMotorEx.class,
-                "flywheel");
+        shooter = hardwareMap.get(DcMotorEx.class, "flywheel");
 
 
-        DcMotorEx[] motors = {leftBack, rightBack, leftFront, rightFront, intake};
+        DcMotorEx[] motors = {leftBack, rightBack, leftFront, rightFront, intake1, intake2};
 
         for (DcMotorEx motor : motors) {
             motor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
@@ -82,6 +82,7 @@ public class Main extends OpMode {
 
         shooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
         shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
+        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
 
         transfer.setDirection(Servo.Direction.FORWARD);
 
@@ -290,9 +291,11 @@ public class Main extends OpMode {
     }
 
     private void intake() {
-        intake.setPower((gamepad1.left_trigger>0.2) ? 0.8 :  (gamepad1.dpad_down) ? -0.6 : 0);
+        intake1.setPower((gamepad1.left_trigger>0.2) ? 0.8 :  (gamepad1.dpad_down) ? -0.6 : 0);
+        intake2.setPower((gamepad1.left_trigger>0.2) ? 0.8 :  (gamepad1.dpad_down) ? -0.6 : 0);
         if (transferActive) {
-            intake.setPower((gamepad1.left_trigger>0.2) ? 0.65 :  (gamepad1.dpad_down) ? -0.6 : 0);
+            intake1.setPower((gamepad1.left_trigger>0.2) ? 0.65 :  (gamepad1.dpad_down) ? -0.6 : 0);
+            intake2.setPower((gamepad1.left_trigger>0.2) ? 0.65 :  (gamepad1.dpad_down) ? -0.6 : 0);
         }
     }
     private void shooter() {
@@ -317,10 +320,10 @@ public class Main extends OpMode {
     private void transfer() {
         if(gamepad1.right_trigger > 0.15){
             //old: 0.65 & 1.0
-            transfer.setPosition(1.0);
+            transfer.setPosition(0.85);
             transferActive = true;
         }else{
-            transfer.setPosition(0.65);
+            transfer.setPosition(0.7);
             transferActive = false;
         }
     }
