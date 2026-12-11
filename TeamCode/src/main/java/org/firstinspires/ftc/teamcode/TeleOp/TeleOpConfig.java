@@ -47,7 +47,7 @@ public class TeleOpConfig {
 
     /// shooter stuff
 
-    public static int rpm_1 = -6000;
+    public static int rpm_1 = -3500;
     public static int rpm_2 = 0;
     public static enum TuningModes { BUILT_IN, CUSTOM, SVA};
     public static TuningModes TuningMode = TuningModes.BUILT_IN;

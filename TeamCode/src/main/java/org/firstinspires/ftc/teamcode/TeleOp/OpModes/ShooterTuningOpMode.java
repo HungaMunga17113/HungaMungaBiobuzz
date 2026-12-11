@@ -35,7 +35,7 @@ public class ShooterTuningOpMode extends OpMode {
     public static int targetRPM = -4050; // max k
 
     private DcMotorEx shooter;
-    private DcMotorEx intake;
+    private DcMotorEx intake1, intake2;
     private final double tpr = Conversions.TPR_6000_RPM;
 
     private double targetVel = 0;
@@ -61,10 +61,13 @@ public class ShooterTuningOpMode extends OpMode {
         shooter.setDirection(DcMotorSimple.Direction.FORWARD);
         shooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.FLOAT);
 
-        intake = hardwareMap.get(DcMotorEx.class, "intake");
-        intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        intake1 = hardwareMap.get(DcMotorEx.class, "intake1");
+        intake2 = hardwareMap.get(DcMotorEx.class, "intake2");
+        intake1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        intake2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
         shooter.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
+        shooter.setDirection(DcMotorSimple.Direction.REVERSE);
         apply_mode();
 
         targetVel = Conversions.rpmToTps(targetRPM, tpr);
@@ -98,7 +101,8 @@ public class ShooterTuningOpMode extends OpMode {
             shooter_custom();
         }
 
-        intake.setPower(1);
+        intake1.setPower(1);
+        intake2.setPower(1);
 
         panels.addData("mode", mode);
         panels.addData("targetVel ticks", targetVel);
