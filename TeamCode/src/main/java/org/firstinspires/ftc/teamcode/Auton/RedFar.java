@@ -20,7 +20,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.subsystems.Robot;
 
-@Autonomous(name = "Red Far - 1 Tip", group = "Autonomous")
+@Autonomous(name = "Red Far - Assuranced", group = "Autonomous")
 public class RedFar extends LinearOpMode {
 
     private Follower follower;

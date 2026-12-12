@@ -38,6 +38,7 @@ public class Main extends OpMode {
     private enum Alliance { NONE, BLUE, RED }
 
     private boolean locked, prevLockBtn, prevDpadLeft, prevDpadRight;
+    private int lockedAng;
     private boolean transferActive;
     private Alliance alliance = Alliance.NONE;
     private boolean localized;
@@ -224,13 +225,26 @@ public class Main extends OpMode {
 
         // goal lock toggle, back (shooter) faces goal, r_x disabled while locked
         boolean globalTop = inGlobalTop();
-        boolean lockBtn = gamepad1.left_bumper;
-        if (lockBtn && !prevLockBtn && localized) {
-            locked = !locked;
+        boolean lockBtnA = gamepad1.x;
+        boolean lockBtnX = gamepad1.b;
+        if (lockBtnA && !prevLockBtn) {
+            locked = true;
             lockPid.reset();
+            lockedAng = 90;
+        }
+
+        if (lockBtnX  && !prevLockBtn) {
+            locked = true;
+            lockPid.reset();
+            lockedAng = -90;
+        }
+        if (gamepad1.a  && !prevLockBtn) {
+            locked = false;
+            lockPid.reset();
+            lockedAng = 0;
         }
         if (gamepad1.dpad_left) { pinpoint.setHeading(0, AngleUnit.DEGREES); }
-        prevLockBtn = lockBtn;
+        prevLockBtn = false;
 
         double[] g = goal(globalTop);
         double dx = g[0] - pinpoint.getPosX(DistanceUnit.INCH), dy = g[1] - pinpoint.getPosY(DistanceUnit.INCH);
@@ -240,7 +254,7 @@ public class Main extends OpMode {
             if (goalDist > TeleOpConfig.LOCK_MIN_DIST) {
                 lockPid.setPID(TeleOpConfig.LOCK_P, 0, TeleOpConfig.LOCK_D)
                         .setOutputRange(-TeleOpConfig.LOCK_MAX_POWER, TeleOpConfig.LOCK_MAX_POWER);
-                rot = -Conversions.clamp(lockPid.calculate(heading, targetH, dt),
+                rot = -Conversions.clamp(lockPid.calculate(heading, lockedAng, dt),
                         -TeleOpConfig.LOCK_MAX_POWER, TeleOpConfig.LOCK_MAX_POWER); // pid ccw, +rot cw
             } else rot = 0;
         }
@@ -291,8 +305,8 @@ public class Main extends OpMode {
     }
 
     private void intake() {
-        intake1.setPower((gamepad1.left_trigger>0.2) ? 0.8 :  (gamepad1.dpad_down) ? -0.6 : 0);
-        intake2.setPower((gamepad1.left_trigger>0.2) ? 0.8 :  (gamepad1.dpad_down) ? -0.6 : 0);
+        intake1.setPower((gamepad1.left_trigger>0.2) ? 1 :  (gamepad1.dpad_down) ? -0.8 : 0);
+        intake2.setPower((gamepad1.left_trigger>0.2) ? 1 :  (gamepad1.dpad_down) ? -0.8 : 0);
         if (transferActive) {
             intake1.setPower((gamepad1.left_trigger>0.2) ? 0.65 :  (gamepad1.dpad_down) ? -0.6 : 0);
             intake2.setPower((gamepad1.left_trigger>0.2) ? 0.65 :  (gamepad1.dpad_down) ? -0.6 : 0);
@@ -313,7 +327,7 @@ public class Main extends OpMode {
         shooter.setVelocity(tVel);
 
         telemetry.addData("speed", Conversions.tpsToRpm(shooter.getVelocity(), Conversions.TPR_6000_RPM));
-        telemetry.addData("target speed", tVel);
+        telemetry.addData("target speed", Conversions.tpsToRpm(tVel, Conversions.TPR_6000_RPM));
         //shooter.setPower( (gamepad1.right_trigger>0.2) ? -1 :  0);
 
     }

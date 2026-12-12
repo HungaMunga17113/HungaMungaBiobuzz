@@ -23,6 +23,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.TeleOp.TeleOpConfig;
 import org.firstinspires.ftc.teamcode.util.Conversions;
@@ -30,12 +31,14 @@ import org.firstinspires.ftc.teamcode.util.control.PIDFControllerEx;
 
 
 @Configurable
-@TeleOp(name="shooter TUNER", group="misc")
+@TeleOp(name="Shooter TUNER", group="misc")
 public class ShooterTuningOpMode extends OpMode {
     public static int targetRPM = -4050; // max k
 
     private DcMotorEx shooter;
     private DcMotorEx intake1, intake2;
+    private Servo transfer;
+    private boolean transferActive;
     private final double tpr = Conversions.TPR_6000_RPM;
 
     private double targetVel = 0;
@@ -45,7 +48,7 @@ public class ShooterTuningOpMode extends OpMode {
     private double output = 0;
 
     private static double p,i,d,f;
-    private static double s,v,a;
+    private double s,v,a;
     private final PIDFControllerEx pidf = new PIDFControllerEx(0,0,0,0);
     private TelemetryManager panels;
     private TeleOpConfig.TuningModes mode = TeleOpConfig.TuningModes.BUILT_IN;
@@ -65,6 +68,7 @@ public class ShooterTuningOpMode extends OpMode {
         intake2 = hardwareMap.get(DcMotorEx.class, "intake2");
         intake1.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         intake2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        transfer = hardwareMap.get(Servo.class, "transfer");
 
         shooter.setMode(DcMotorEx.RunMode.STOP_AND_RESET_ENCODER);
         shooter.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -89,7 +93,7 @@ public class ShooterTuningOpMode extends OpMode {
             mode = TeleOpConfig.TuningMode;
             apply_mode();
         }
-        update_vals();
+        //update_vals();
         targetVel = Conversions.rpmToTps(targetRPM, tpr);
         currentVel = Math.abs(shooter.getVelocity());
         currentRPM = Conversions.tpsToRpm(currentVel, tpr);
@@ -120,10 +124,6 @@ public class ShooterTuningOpMode extends OpMode {
     }
 
     private void shooter_builtin() {
-        p = bkP;
-        i = bkI;
-        d = bkD;
-        f = bkF;
         shooter.setVelocityPIDFCoefficients(p, i, d, f);
         shooter.setVelocity(targetVel);
         output = shooter.getPower();
@@ -137,7 +137,7 @@ public class ShooterTuningOpMode extends OpMode {
     }
 
     private void apply_mode() {
-        update_vals();
+        //update_vals();
         pidf.reset();
         if (mode == TeleOpConfig.TuningModes.BUILT_IN) {
             shooter.setMode(DcMotorEx.RunMode.RUN_USING_ENCODER);
@@ -173,6 +173,16 @@ public class ShooterTuningOpMode extends OpMode {
                 p = vkP; i = vkI; d = vkD;
                 s = vkS; v = vkV; a = vkA;
                 break;
+        }
+    }
+
+    private void transfer() {
+        if(gamepad1.right_trigger > 0.15){
+            transfer.setPosition(0.85);
+            transferActive = true;
+        }else{
+            transfer.setPosition(0.7);
+            transferActive = false;
         }
     }
 }
