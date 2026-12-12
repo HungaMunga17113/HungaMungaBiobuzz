@@ -290,9 +290,10 @@ robotTask('pullConfig', 'pull robot configurations from the robot controller int
     }
 }
 
-tasks.matching { it.name == 'deploySloth' }.configureEach {
-    doFirst {
-        def t = tasks.named('rcConnect', RobotTask).get()
-        if (!t.anyOnline()) t.connect()
-    }
+robotTask('rcEnsureOnline', 'adb connect to the rc unless some device is already online') { RobotTask t ->
+    if (!t.anyOnline()) t.connect()
+}
+
+tasks.matching { it.name == 'deploySloth'}.configureEach {
+    dependsOn 'rcEnsureOnline'
 }
