@@ -1,17 +1,20 @@
 package org.firstinspires.ftc.teamcode.pedro.subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.*;
+import static org.firstinspires.ftc.teamcode.pedro.FollowCommands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.TeleOp.TeleOpConfig;
 import org.firstinspires.ftc.teamcode.util.Conversions;
 
 /** orchestrator over shooter/intake/transfer */
 public class Robot {
-    public static double shootRpm = 5000;
+    public static double shootRpm = TeleOpConfig.rpm_1;
     public static double feedMs = 800;
 
     public final Shooter shooter;
@@ -19,14 +22,14 @@ public class Robot {
     public final Transfer transfer;
 
     public Robot(HardwareMap hardwareMap) {
-        shooter = new Shooter(hardwareMap, "flywheel", DcMotorSimple.Direction.FORWARD, Conversions.TPR_6000_RPM);
-        intake = new Intake(hardwareMap, "intake", DcMotorSimple.Direction.FORWARD);
+        shooter = new Shooter(hardwareMap, "flywheel", DcMotorSimple.Direction.REVERSE, Conversions.TPR_6000_RPM);
+        intake = new Intake(hardwareMap, "intake1", "intake2", DcMotorSimple.Direction.FORWARD);
         transfer = new Transfer(hardwareMap, "transfer");
     }
 
     public Command spinUp() { return spinUp(shootRpm); }
     public Command spinUp(double rpm) { return instant(() -> shooter.setTargetRpm(rpm)); }
-
+    public Command release() { return instant(() -> transfer.shoot()); }
     public Command waitForRpm() { return waitForRpm(shootRpm); }
     public Command waitForRpm(double rpm) { return waitUntil(() -> shooter.waitForRpm(rpm)); }
 
@@ -58,15 +61,13 @@ public class Robot {
     public Command shoot(double rpm) {
         return sequential(
                 waitForRpm(rpm),
-                instant(() -> {
-                    intake.in();
-                    transfer.shoot();
-                }),
-                waitMs(feedMs),
-                instant(() -> {
-                    transfer.hold();
-                    intake.stop();
-                })
+                parallel(
+                    instant(() -> {
+                        intake.in();
+                        transfer.shoot();
+                    })
+                ),
+                waitMs(feedMs)
         );
     }
 

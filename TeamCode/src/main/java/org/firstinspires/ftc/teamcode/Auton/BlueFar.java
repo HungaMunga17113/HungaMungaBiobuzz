@@ -10,17 +10,20 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.*;
+import static org.firstinspires.ftc.teamcode.pedro.FollowCommands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static org.firstinspires.ftc.teamcode.pedro.FollowCommands.follow;
 import static org.firstinspires.ftc.teamcode.pedro.FollowCommands.turnTo;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.subsystems.Robot;
 
-@Autonomous(name = "Blue Far - Assuranced", group = "Autonomous")
+@Disabled
+@Autonomous(name = "Blue Far Assurance - 1 tip", group = "Blue")
 public class BlueFar extends LinearOpMode {
 
     private Follower follower;
@@ -40,9 +43,13 @@ public class BlueFar extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                robot.spinUp(),
+                parallel(
+                        robot.spinUp(),
+                        robot.release()
+                ),
+                waitMs(500),
                 robot.shoot(),
-                waitMs(2000),
+                waitMs(3000),
                 robot.hold(),
                 follow(follower, path1()),
                 follow(follower, path2()),

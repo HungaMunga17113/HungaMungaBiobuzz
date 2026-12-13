@@ -5,17 +5,20 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class Intake {
-    private final DcMotorEx intake;
+    private final DcMotorEx intake1, intake2;
 
-    public Intake(HardwareMap hardwareMap, String motorName, DcMotorSimple.Direction direction) {
-        intake = hardwareMap.get(DcMotorEx.class, motorName);
-        intake.setDirection(direction);
+    public Intake(HardwareMap hardwareMap, String motorName1, String motorName2, DcMotorSimple.Direction direction) {
+        intake1 = hardwareMap.get(DcMotorEx.class, motorName1);
+        intake2 = hardwareMap.get(DcMotorEx.class, motorName2);
+        intake1.setDirection(direction);
+        intake2.setDirection(direction);
     }
 
     public void setPower(double power) {
-        intake.setPower(power);
+        intake1.setPower(power);
+        intake2.setPower(power);
     }
-    public void in() { intake.setPower(1); }
-    public void out() { intake.setPower(-1); }
+    public void in() { intake1.setPower(1); intake2.setPower(1); }
+    public void out() { intake1.setPower(-1); intake2.setPower(-1); }
     public void stop() {setPower(0.0);}
 }

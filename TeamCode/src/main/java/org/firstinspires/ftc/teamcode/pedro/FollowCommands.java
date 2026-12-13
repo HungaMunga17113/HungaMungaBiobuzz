@@ -33,6 +33,17 @@ public final class FollowCommands {
         return turnTo(follower, pose, Math.toRadians(2));
     }
 
+    /**
+     * Waits ms. Use this instead of Ivy's Commands.waitMs, which uses the Pedro 2.x
+     * com.pedropathing.util.Timer (gone in 3.0) and crashes the whole RC app with NoClassDefFoundError.
+     */
+    public static CommandBuilder waitMs(double ms) {
+        long[] startNs = {0};
+        return new CommandBuilder()
+                .setStart(() -> startNs[0] = System.nanoTime())
+                .setDone(() -> (System.nanoTime() - startNs[0]) / 1e6 >= ms);
+    }
+
     /** Holds the given pose until the command is interrupted or cancelled. */
     public static CommandBuilder hold(Follower follower, Pose pose) {
         return new CommandBuilder()

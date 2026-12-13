@@ -13,7 +13,7 @@ public class Transfer {
     }
 
     public void shoot() {
-        transfer.setPosition(0.65);
+        transfer.setPosition(1);
     }
-    public void hold() { transfer.setPosition(1.0); }
+    public void hold() { transfer.setPosition(0.65); }
 }

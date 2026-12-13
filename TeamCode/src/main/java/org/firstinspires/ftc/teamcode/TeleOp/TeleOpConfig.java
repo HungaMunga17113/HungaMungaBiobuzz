@@ -47,7 +47,7 @@ public class TeleOpConfig {
 
     /// shooter stuff
 
-    public static int rpm_1 = -3800; // right trigger
+    public static int rpm_1 = -3670; // right trigger
     public static int rpm_2 = 0; // right bumper
     public static enum TuningModes { BUILT_IN, CUSTOM, SVA};
     public static TuningModes TuningMode = TuningModes.BUILT_IN;
@@ -55,10 +55,10 @@ public class TeleOpConfig {
     public static double nominalVoltage = 12.4;
 
     // builtin pid+f
-    public static double bkP = 29;
-    public static double bkI = 0.5;
-    public static double bkD = 4.5;
-    public static double bkF = 14.5;
+    public static double bkP = 30;
+    public static double bkI = 0.7;
+    public static double bkD = 3.4;
+    public static double bkF = 14.8;
 
     // custom pid+f
     public static double ckP = 60;

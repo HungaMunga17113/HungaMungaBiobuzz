@@ -289,7 +289,7 @@ public class Main extends OpMode {
         rightFront.setPower(fr);
         rightBack.setPower(br);
 
-        telemetry.addData("FL: ", fl);
+        telemetry.addData("FL:", fl);
         telemetry.addData("BL:", bl);
         telemetry.addData("FR:", fr);
         telemetry.addData("BR:", br);

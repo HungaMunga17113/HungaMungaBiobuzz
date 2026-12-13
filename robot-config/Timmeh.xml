@@ -2,7 +2,8 @@
 <Robot type="FirstInspires-FTC">
     <LynxUsbDevice name="Control Hub Portal" serialNumber="(embedded)" parentModuleAddress="173">
         <LynxModule name="Expansion Hub 2" port="2">
-            <goBILDA5202SeriesMotor name="intake" port="2" />
+            <goBILDA5202SeriesMotor name="intake1" port="1" />
+            <goBILDA5202SeriesMotor name="intake2" port="2" />
             <goBILDA5202SeriesMotor name="flywheel" port="3" />
             <goBILDAPinpoint name="pinpoint" port="0" bus="1" />
         </LynxModule>
